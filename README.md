@@ -108,28 +108,5 @@ docker run -d --name pterodactyl-power \
 - compose 側でログを 10MB × 3 世代にローテートしている。`docker run` の場合は
   `--log-opt max-size=10m --log-opt max-file=3` を足す。
 
-### 自動ビルド
-
-`prod` ブランチに push すると [.github/workflows/docker-publish.yml](.github/workflows/docker-publish.yml)
-が動き、`ghcr.io/<owner>/pterodactyl-power` に push される。手動実行（workflow_dispatch）も可能。
-
-| タグ | 内容 |
-| --- | --- |
-| `latest` | `prod` の最新 |
-| `sha-<短縮ハッシュ>` | コミット単位で固定したい場合 |
-
-認証は `GITHUB_TOKEN` を使うため、シークレットの追加設定は不要。ジョブに
-`packages: write` 権限を付けてある。
-
-初回 push で作られる GHCR パッケージは **private** になる。公開する場合は
-GitHub のリポジトリ > Packages > 該当パッケージ > Package settings から
-visibility を public に変更する。
-
-ビルド対象は `linux/amd64` のみ。ARM 機（Raspberry Pi など）で動かす場合は
-ワークフローの `platforms` に `linux/arm64` を足す。
-
 ## 補足
-
 - Bedrock 版を使う場合は `MC_EDITION=bedrock`、`MC_PORT=19132` に設定する。
-- Java 版は SRV レコードを解決するため、`MC_HOST` にはプレイヤーが接続するドメインをそのまま指定できる。
-- 監視対象は 1 サーバー。複数台を管理する場合はプロセスを複数起動し、`.env` と `STATE_FILE` を分ける。
